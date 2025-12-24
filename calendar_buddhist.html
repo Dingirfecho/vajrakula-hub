@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Theravada & Mahayana 2026 | Vajrakula</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Estilos específicos para este calendario */
+        .tradition-badge { 
+            font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; 
+            text-transform: uppercase; font-weight: bold; margin-left: 5px;
+        }
+        .theravada { background: #ff9800; color: #000; } /* Naranja Monástico */
+        .mahayana { background: #d32f2f; color: #fff; } /* Rojo Mahayana */
+        .universal { background: #d4af37; color: #000; } /* Dorado Universal */
+
+        .buddhist-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        .buddhist-table th { background: #222; color: #888; padding: 10px; text-align: left; }
+        .buddhist-table td { padding: 12px 10px; border-bottom: 1px solid #333; color: #ddd; }
+        
+        .date-col { width: 100px; font-weight: bold; color: var(--gold); }
+        .fest-col { font-weight: 500; }
+        
+        .row-major { background: rgba(212, 175, 55, 0.1); }
+    </style>
+</head>
+<body>
+
+    <nav class="top-nav">
+        <a href="index.html" class="nav-back">⬅ <span data-es="Volver al Hub" data-en="Back to Hub">Volver al Hub</span></a>
+        <div class="lang-switch">
+            <button id="btn-es">ES</button>
+            <button id="btn-en">EN</button>
+        </div>
+    </nav>
+
+    <div class="container" style="max-width: 1000px;">
+        <header>
+            <h1 data-es="CALENDARIO BUDISTA 2026" data-en="BUDDHIST CALENDAR 2026">CALENDARIO BUDISTA 2026</h1>
+            <p class="subtitle" data-es="Festividades Theravada & Mahayana" data-en="Theravada & Mahayana Festivals">Festividades Theravada & Mahayana</p>
+            
+            <div style="display:flex; justify-content:center; gap:15px; margin-top:15px; font-size:0.8rem;">
+                <span><span class="tradition-badge theravada">●</span> Theravada</span>
+                <span><span class="tradition-badge mahayana">●</span> Mahayana</span>
+                <span><span class="tradition-badge universal">●</span> Universal</span>
+            </div>
+        </header>
+
+        <div id="calendar-list" class="calendar-grid">
+            </div>
+        
+        <div style="margin-top:40px; text-align:center; color:#666; font-size:0.8rem;">
+            <p data-es="*Fechas calculadas según el calendario lunar estándar chino (Mahayana) y tailandés (Theravada)." data-en="*Dates calculated based on standard Chinese (Mahayana) and Thai (Theravada) lunar calendars.">*Fechas calculadas según el calendario lunar estándar chino (Mahayana) y tailandés (Theravada).</p>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+    <script>
+        // DATA 2026
+        // Fechas aproximadas basadas en Año Nuevo Lunar 2026 (17 Feb) y Lunas Llenas
+        const buddhistEvents = [
+            { month: 1, nameEs: "Enero", nameEn: "January", events: [
+                { day: "03", title: "Amitabha Buddha Day (Pure Land)", type: "mahayana" },
+                { day: "24", title: "Full Moon Uposatha", type: "theravada" }
+            ]},
+            { month: 2, nameEs: "Febrero", nameEn: "February", events: [
+                { day: "17", title: "MAHAYANA NEW YEAR / Maitreya Birthday", type: "universal", major: true },
+                { day: "22", title: "Magha Puja (Sangha Day)", type: "theravada", major: true }
+            ]},
+            { month: 3, nameEs: "Marzo", nameEn: "March", events: [
+                { day: "08", title: "Kwan Yin (Avalokiteshvara) Birthday", type: "mahayana" },
+                { day: "24", title: "Full Moon Uposatha", type: "theravada" }
+            ]},
+            { month: 4, nameEs: "Abril", nameEn: "April", events: [
+                { day: "04", title: "Manjushri Birthday", type: "mahayana" },
+                { day: "23", title: "Full Moon Uposatha", type: "theravada" }
+            ]},
+            { month: 5, nameEs: "Mayo", nameEn: "May", events: [
+                { day: "24", title: "Shakyamuni Birthday (Mahayana)", type: "mahayana" },
+                { day: "31", title: "VESAK (Buddha Day)", type: "universal", major: true }
+            ]},
+            { month: 6, nameEs: "Junio", nameEn: "June", events: [
+                { day: "29", title: "Poson Poya (Sri Lanka)", type: "theravada" }
+            ]},
+            { month: 7, nameEs: "Julio", nameEn: "July", events: [
+                { day: "28", title: "ASALHA PUJA (Dhamma Day)", type: "theravada", major: true },
+                { day: "29", title: "Vassa Begins (Rains Retreat)", type: "theravada" }
+            ]},
+            { month: 8, nameEs: "Agosto", nameEn: "August", events: [
+                { day: "27", title: "Ullambana (Ghost Festival)", type: "mahayana" }
+            ]},
+            { month: 9, nameEs: "Septiembre", nameEn: "September", events: [
+                { day: "10", title: "Ksitigarbha Birthday", type: "mahayana" }
+            ]},
+            { month: 10, nameEs: "Octubre", nameEn: "October", events: [
+                { day: "25", title: "PAVARANA (End of Vassa)", type: "theravada", major: true },
+                { day: "26", title: "Kathina Ceremony Begins", type: "theravada" },
+                { day: "29", title: "Medicine Buddha Birthday", type: "mahayana" }
+            ]},
+            { month: 11, nameEs: "Noviembre", nameEn: "November", events: [
+                { day: "24", title: "Loy Krathong (Festival of Lights)", type: "theravada" }
+            ]},
+            { month: 12, nameEs: "Diciembre", nameEn: "December", events: [
+                { day: "08", title: "Bodhi Day (Rohatsu/Enlightenment)", type: "mahayana", major: true },
+                { day: "25", title: "Amitabha Birthday", type: "mahayana" }
+            ]}
+        ];
+
+        function renderCalendar() {
+            const container = document.getElementById('calendar-list');
+            container.innerHTML = "";
+            
+            const lang = localStorage.getItem('vajrakula_lang') || 'es';
+            const isEs = (lang === 'es');
+
+            buddhistEvents.forEach(m => {
+                const monthName = isEs ? m.nameEs : m.nameEn;
+                
+                let rows = "";
+                m.events.forEach(e => {
+                    const typeClass = e.type; // theravada, mahayana, universal
+                    const rowClass = e.major ? "row-major" : "";
+                    
+                    rows += `<tr class="${rowClass}">
+                        <td class="date-col">${e.day} ${monthName.substring(0,3)}</td>
+                        <td class="fest-col">
+                            ${e.title} 
+                            <span class="tradition-badge ${typeClass}">${e.type.charAt(0).toUpperCase()}</span>
+                        </td>
+                    </tr>`;
+                });
+
+                const html = `
+                    <div class="month-card">
+                        <div class="month-header" style="background:#1a1a1a; color:#fff; border-bottom:1px solid #333;">
+                            ${monthName}
+                        </div>
+                        <table class="buddhist-table">
+                            <tbody>${rows}</tbody>
+                        </table>
+                    </div>
+                `;
+                container.innerHTML += html;
+            });
+        }
+
+        // Init
+        document.addEventListener('DOMContentLoaded', () => {
+            const btnEs = document.getElementById('btn-es');
+            const btnEn = document.getElementById('btn-en');
+            if(btnEs) btnEs.addEventListener('click', () => setTimeout(renderCalendar, 50));
+            if(btnEn) btnEn.addEventListener('click', () => setTimeout(renderCalendar, 50));
+            renderCalendar();
+        });
+    </script>
+</body>
+</html>

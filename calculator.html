@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sacred Astrology | Vajrakula Digital</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* ESTILOS ESPECÍFICOS DEL SRIDPAHO */
+        .sridpaho-visual { 
+            width: 180px; height: 180px; margin: 0 auto 25px; 
+            background: var(--gold); border-radius: 50%; 
+            border: 6px double var(--red); position: relative;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+        .turtle-mandala {
+            width: 120px; height: 120px; border: 2px solid var(--bg-color);
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            transform: rotate(45deg); background: rgba(0,0,0,0.1);
+        }
+        .turtle-mandala div { 
+            border: 1px solid var(--bg-color); display: flex; 
+            align-items: center; justify-content: center; 
+            font-size: 0.8rem; transform: rotate(-45deg); color: #000; font-weight: bold;
+        }
+
+        .calc-container { max-width: 850px; margin: 20px auto; background: var(--card-bg); padding: 40px; border-radius: 8px; border-top: 4px solid var(--gold); }
+        
+        .input-group input { background: #000; color: #fff; border: 1px solid #444; padding: 15px; font-size: 1.2rem; width: 100%; text-align: center; margin-bottom: 20px; border-radius: 4px; }
+        
+        .sign-header { text-align: center; margin-bottom: 40px; border-bottom: 2px solid #333; padding-bottom: 20px; }
+        .sign-title { color: var(--gold); font-size: 3rem; margin: 0; text-transform: uppercase; line-height: 1; }
+        .element-subtitle { color: var(--red); font-size: 1.5rem; font-style: italic; font-family: 'Palatino', serif; margin-top: 10px; }
+
+        .detailed-text { text-align: left; font-family: 'Palatino', serif; line-height: 1.8; font-size: 1.05rem; color: #ddd; }
+        .detailed-text p { margin-bottom: 20px; text-align: justify; }
+        
+        .section-title { 
+            color: var(--blue); font-weight: bold; font-size: 1.2rem; margin-top: 35px; display: block; 
+            border-left: 4px solid var(--gold); padding-left: 15px; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px;
+        }
+        
+        .highlight { color: var(--gold); font-weight: bold; }
+        .emphasis { color: #fff; font-style: italic; background: rgba(255,255,255,0.05); padding: 10px; border-radius: 4px; display: block;}
+        
+        #result { display: none; animation: fadeIn 1s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <nav class="top-nav">
+        <a href="index.html" class="nav-back">⬅ <span data-es="Volver al Hub" data-en="Back to Hub">Volver al Hub</span></a>
+        <div class="lang-switch">
+            <button id="btn-es">ES</button>
+            <button id="btn-en">EN</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <header style="border:none; margin-bottom: 10px;">
+            <div class="sridpaho-visual">
+                <div class="turtle-mandala">
+                    <div>☴</div><div>☲</div><div>☷</div>
+                    <div>☳</div><div style="font-size:1.2rem">ॐ</div><div>☱</div>
+                    <div>☶</div><div>☵</div><div>☰</div>
+                </div>
+            </div>
+            <h1 data-es="ASTROLOGÍA SAGRADA" data-en="SACRED ASTROLOGY">ASTROLOGÍA SAGRADA</h1>
+            <p class="subtitle" data-es="Jungwa-Tsi: Ciencia de los Elementos" data-en="Jungwa-Tsi: Science of Elements">Jungwa-Tsi: Ciencia de los Elementos</p>
+        </header>
+
+        <div class="calc-container">
+            <h3 style="color:var(--text-muted); margin-bottom:20px; text-align:center;" data-es="Consulta tu Destino Kármico" data-en="Consult Your Karmic Destiny">Consulta tu Destino Kármico</h3>
+            
+            <div class="input-group">
+                <input type="number" id="birthYear" placeholder="Year / Año (e.g. 1984)" min="1900" max="2030">
+            </div>
+            
+            <button class="btn-calc" onclick="calculateDeepAstrology()" data-es="REVELAR SABIDURÍA" data-en="REVEAL WISDOM">REVELAR SABIDURÍA</button>
+
+            <div id="result">
+                <div id="content">
+                    </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+    <script>
+        // BASE DE DATOS BILINGÜE
+        const db = {
+            es: {
+                animals: ["Rata", "Buey", "Tigre", "Liebre", "Dragón", "Serpiente", "Caballo", "Oveja", "Mono", "Gallo", "Perro", "Cerdo"],
+                elements: ["Hierro", "Agua", "Madera", "Fuego", "Tierra"],
+                
+                elementIntel: {
+                    "Hierro": {
+                        essence: "representa la determinación inquebrantable, la estructura de la mente y la claridad que corta la confusión.",
+                        interaction: "Como hijo de la Tierra, encuentras estabilidad en lo sólido, aunque como madre del Agua, tu naturaleza tiende a fluir hacia la profundidad emocional. Debes proteger tu claridad del Fuego (tu enemigo kármico), que puede derretir tu determinación, mientras que tu fuerza domina naturalmente la Madera, dándote la capacidad de estructurar proyectos creativos."
+                    },
+                    "Agua": {
+                        essence: "simboliza la fluidez absoluta, la penetración de la intuición y la capacidad de purificar cualquier oscurecimiento.",
+                        interaction: "Engendrado por el Hierro, tu mente posee una base de agudeza, y como madre de la Madera, eres el sustento del crecimiento de otros. Tu mayor desafío es la Tierra (tu enemigo), que puede estancar tu flujo y nublar tu visión, pero tu fuerza extingue naturalmente el Fuego descontrolado, permitiéndote calmar pasiones intensas."
+                    },
+                    "Madera": {
+                        essence: "encarna el crecimiento ilimitado, la flexibilidad de la sabiduría y la expansión de la creatividad.",
+                        interaction: "Nutrido por el Agua, tu potencial creativo es infinito, y como madre del Fuego, tu energía es la chispa del entusiasmo espiritual. Debes tener cuidado con el Hierro (tu enemigo), que puede cortar tus aspiraciones antes de que den fruto, pero tu vitalidad penetra la Tierra, dándote el poder de transformar lo estático en algo vivo y vibrante."
+                    },
+                    "Fuego": {
+                        essence: "es la fuerza alquímica de transformación, el calor de la devoción y el resplandor de la realización.",
+                        interaction: "Nacido de la Madera, tu entusiasmo es inagotable, y como madre de la Tierra, tus acciones dejan una base sólida de mérito. Tu punto vulnerable es el Agua (tu enemigo), que puede extinguir tu dinamismo, pero dominas naturalmente el Hierro, poseyendo la capacidad única de ablandar corazones rígidos y transformar estructuras obsoletas."
+                    },
+                    "Tierra": {
+                        essence: "proporciona sustento kármico, paciencia inamovible y la estabilidad de la montaña sagrada.",
+                        interaction: "Creada por el Fuego, tu naturaleza es cálida y fértil, y como madre del Hierro, eres quien da a luz a la disciplina. Tu desafío principal es la Madera (tu enemigo), que puede agotar tus recursos, pero tu solidez contiene naturalmente al Agua, permitiéndote dar dirección y propósito a las emociones más profundas."
+                    }
+                },
+
+                animalData: {
+                    "Rata": {
+                        allies: "Mono y Dragón", enemy: "Caballo", yidam: "Chenrezig",
+                        lungta: "Tu éxito florece a través de la acumulación silenciosa de mérito. El 'Caballo de Viento' se debilita por la codicia y la inquietud. Para elevar tu fortuna, debes practicar la generosidad extrema y evitar el desorden en tus compromisos."
+                    },
+                    "Buey": {
+                        allies: "Serpiente y Gallo", enemy: "Oveja", yidam: "Tara Verde",
+                        lungta: "Tu poder reside en la perseverancia inamovible. El éxito es bloqueado por la ira reprimida y la terquedad del ego. Al cultivar flexibilidad ante el cambio y la meditación de la paciencia, tu Lungta se convierte en una fuerza imparable."
+                    },
+                    "Tigre": {
+                        allies: "Caballo y Perro", enemy: "Mono", yidam: "Vajrapani",
+                        lungta: "Tu magnetismo natural es tu mayor activo, pero se agota rápidamente por el orgullo y la competitividad. El verdadero éxito vendrá de proteger a los débiles y transmutar la impulsividad en coraje espiritual bajo la guía de un maestro."
+                    },
+                    "Liebre": {
+                        allies: "Oveja y Cerdo", enemy: "Gallo", yidam: "Buda de la Medicina",
+                        lungta: "Tu fortuna está íntimamente ligada a la armonía de tu entorno. El conflicto y la agresión externa marchitan tu vitalidad. Al elevar tu ética personal y evitar los chismes, tu capacidad de influencia y bienestar se multiplicará."
+                    },
+                    "Dragón": {
+                        allies: "Rata y Mono", enemy: "Perro", yidam: "Manjushri",
+                        lungta: "Posees una energía celestial que atrae grandes oportunidades. Sin embargo, la arrogancia y el desprecio por los pequeños detalles pueden causar tu caída. El éxito se mantiene alto si usas tu poder para servir al Dharma con humildad absoluta."
+                    },
+                    "Serpiente": {
+                        allies: "Buey y Gallo", enemy: "Cerdo", yidam: "Tara Blanca",
+                        lungta: "Tu éxito proviene de la sabiduría interior y el misterio. Se debilita cuando buscas aprobación externa o te pierdes en la duda. La meditación profunda y el mantenimiento de compromisos secretos (Samaya) son las claves de tu poder."
+                    },
+                    "Caballo": {
+                        allies: "Tigre y Perro", enemy: "Rata", yidam: "Vajrasattva",
+                        lungta: "Tu energía es dinámica y libre, pero tu éxito es saboteado por la falta de constancia y el aburrimiento. Tu Caballo de Viento corre hacia la meta cuando alineas tu entusiasmo con la disciplina monástica o un horario de práctica riguroso."
+                    },
+                    "Oveja": {
+                        allies: "Liebre y Cerdo", enemy: "Buey", yidam: "Amitabha",
+                        lungta: "Tu fortuna es sutil y mística, movida por la fe y la devoción. El cinismo y el materialismo son venenos que detienen tu progreso. Al cultivar un corazón compasivo y realizar ofrendas de luz, tu camino se abrirá sin esfuerzo."
+                    },
+                    "Mono": {
+                        allies: "Rata y Dragón", enemy: "Tigre", yidam: "Guru Rinpoche",
+                        lungta: "Tu ingenio es tu herramienta para el éxito, pero la distracción mental es tu mayor obstáculo. El éxito se consolida cuando dejas de jugar con el conocimiento y comienzas a aplicarlo seriamente a tu corriente mental a través del Ngöndro."
+                    },
+                    "Gallo": {
+                        allies: "Buey y Serpiente", enemy: "Liebre", yidam: "Yamantaka",
+                        lungta: "Tu vitalidad brilla en el orden y la franqueza. El éxito se ve comprometido por la crítica excesiva y el apego a la imagen. Tu Lungta se eleva practicando el silencio consciente y protegiendo la verdad sin usarla como arma."
+                    },
+                    "Perro": {
+                        allies: "Tigre y Caballo", enemy: "Dragón", yidam: "Amitayus",
+                        lungta: "Tu éxito se funda en la lealtad y la protección del linaje. El pesimismo y la preocupación excesiva son los ladrones de tu suerte. Al tomar refugio en las Tres Joyas y confiar en tu bondad básica, tu protección kármica será total."
+                    },
+                    "Cerdo": {
+                        allies: "Liebre y Oveja", enemy: "Serpiente", yidam: "Vajrayogini",
+                        lungta: "Disfrutas de una fortuna de mérito acumulado, pero la complacencia y la pereza pueden agotarla. El éxito se mantiene vibrante a través de la autodisciplina y el estudio constante de la vacuidad para evitar quedar atrapado en los sentidos."
+                    }
+                },
+                titles: {
+                    essence: "I. Esencia Psicológica y Corriente Mental",
+                    element: "II. La Ciencia de los Elementos",
+                    allies: "III. Aliados, Oposiciones y el Espejo de las Relaciones",
+                    lungta: "IV. Lungta: El Caballo de Viento y el Éxito Real",
+                    path: "V. Deidad de Práctica y Camino de Liberación",
+                    intro: "Naciste en un momento donde las energías del cosmos favorecieron la manifestación del arquetipo",
+                    intro2: "En la astrología tibetana tradicional, esto implica una corriente mental dotada de tendencias específicas hacia la acción y la percepción. Tu carácter es una amalgama de méritos pasados.",
+                    intro3: "Sin embargo, esta forma animal es solo un vehículo; tu verdadera naturaleza busca la liberación a través de la comprensión de estas mismas tendencias.",
+                    rel1: "En el camino del Dharma, las relaciones son nuestro mayor campo de entrenamiento. Posees una resonancia armónica natural con",
+                    rel2: "Por el contrario, tu opuesto kármico es",
+                    rel3: "Esta relación es a menudo tensa y desafiante; sin embargo, desde la perspectiva Vajrakula, tu enemigo es tu maestro más preciado, forzándote a enfrentar tus sombras.",
+                    path_txt: "Para trascender las limitaciones de tu nacimiento y purificar el karma acumulado, se aconseja dirigir tu devoción hacia",
+                    path_txt2: "Esta deidad es la manifestación pura de la energía que tu signo tiende a distorsionar. Al recitar su mantra, invocas tu propia naturaleza despierta.",
+                    advice: "Te recomendamos encarecidamente consultar en Vajrakula para instrucciones precisas sobre cómo integrar esta deidad en tu práctica diaria."
+                }
+            },
+            
+            en: {
+                animals: ["Rat", "Ox", "Tiger", "Hare", "Dragon", "Snake", "Horse", "Sheep", "Monkey", "Rooster", "Dog", "Pig"],
+                elements: ["Iron", "Water", "Wood", "Fire", "Earth"],
+                
+                elementIntel: {
+                    "Iron": {
+                        essence: "represents unwavering determination, the structure of the mind, and the clarity that cuts through confusion.",
+                        interaction: "As the child of Earth, you find stability in the solid, yet as the mother of Water, your nature tends to flow toward emotional depth. However, you must protect your clarity from Fire (your karmic enemy), which can melt your determination, while your strength naturally dominates Wood, giving you the capacity to structure creative projects."
+                    },
+                    "Water": {
+                        essence: "symbolizes absolute fluidity, the penetration of intuition, and the capacity to purify any obscuration.",
+                        interaction: "Engendered by Iron, your mind possesses a foundation of sharpness, and as the mother of Wood, you are the sustenance of others' growth. Your greatest challenge is Earth (your enemy), which can stagnate your flow and cloud your vision, but your strength naturally extinguishes uncontrolled Fire, allowing you to calm intense passions in yourself and others."
+                    },
+                    "Wood": {
+                        essence: "embodies limitless growth, the flexibility of wisdom, and the expansion of creativity.",
+                        interaction: "Nourished by Water, your creative potential is endless, and as the mother of Fire, your energy is the spark of spiritual enthusiasm. You must be cautious of Iron (your enemy), which can cut down your aspirations before they bear fruit, but your vitality penetrates and dominates Earth, giving you the power to transform the static into something alive and vibrant."
+                    },
+                    "Fire": {
+                        essence: "is the alchemical force of transformation, the heat of devotion, and the radiance of realization.",
+                        interaction: "Born from Wood, your enthusiasm is inexhaustible, and as the mother of Earth, your actions leave a solid foundation of merit. Your vulnerable point is Water (your enemy), which can extinguish your joy and dynamism, but you naturally dominate Iron, possessing the unique capacity to soften rigid hearts and transform obsolete structures."
+                    },
+                    "Earth": {
+                        essence: "provides karmic sustenance, immovable patience, and the stability of the sacred mountain.",
+                        interaction: "Created by Fire, your nature is warm and fertile, and as the mother of Iron, you are the one who gives birth to discipline. Your primary challenge is Wood (your enemy), which can deplete your resources and destabilize your balance, but your solidity naturally contains Water, allowing you to give direction and purpose to the deepest emotions."
+                    }
+                },
+
+                animalData: {
+                    "Rat": {
+                        allies: "Monkey and Dragon", enemy: "Horse", yidam: "Chenrezig",
+                        lungta: "Your success flourishes through the silent accumulation of merit. The 'Wind Horse' is weakened by greed and restlessness. To elevate your fortune, you must practice extreme generosity and avoid disorder in your commitments."
+                    },
+                    "Ox": {
+                        allies: "Snake and Rooster", enemy: "Sheep", yidam: "Green Tara",
+                        lungta: "Your power lies in immovable perseverance. Success is blocked by repressed anger and ego-stubbornness. By cultivating flexibility toward change and the meditation of patience, your Lungta becomes an unstoppable force."
+                    },
+                    "Tiger": {
+                        allies: "Horse and Dog", enemy: "Monkey", yidam: "Vajrapani",
+                        lungta: "Your natural magnetism is your greatest asset, but it drains quickly through pride and competitiveness. Real success will come from protecting the weak and transmuting impulsiveness into spiritual courage under a master's guidance."
+                    },
+                    "Hare": {
+                        allies: "Sheep and Pig", enemy: "Rooster", yidam: "Medicine Buddha",
+                        lungta: "Your fortune is intimately linked to the harmony of your environment. Conflict and external aggression wither your vitality. By elevating your personal ethics and avoiding gossip, your capacity for influence and well-being will multiply."
+                    },
+                    "Dragon": {
+                        allies: "Rat and Monkey", enemy: "Dog", yidam: "Manjushri",
+                        lungta: "You possess a celestial energy that attracts great opportunities. However, arrogance and disregard for small details can cause your downfall. Success remains high if you use your power to serve the Dharma with absolute humility."
+                    },
+                    "Snake": {
+                        allies: "Ox and Rooster", enemy: "Pig", yidam: "White Tara",
+                        lungta: "Your success comes from inner wisdom and mystery. It weakens when you seek external approval or lose yourself in doubt. Deep meditation and the maintenance of secret commitments (Samaya) are the keys to your power."
+                    },
+                    "Horse": {
+                        allies: "Tiger and Dog", enemy: "Rat", yidam: "Vajrasattva",
+                        lungta: "Your energy is dynamic and free, but your success is sabotaged by lack of consistency and boredom. Your Wind Horse runs toward the goal when you align your enthusiasm with monastic discipline or a rigorous practice schedule."
+                    },
+                    "Sheep": {
+                        allies: "Hare and Pig", enemy: "Ox", yidam: "Amitabha",
+                        lungta: "Your fortune is subtle and mystical, moved by faith and devotion. Cynicism and materialism are poisons that halt your progress. By cultivating a compassionate heart and performing light offerings, your path will open effortlessly."
+                    },
+                    "Monkey": {
+                        allies: "Rat and Dragon", enemy: "Tiger", yidam: "Guru Rinpoche",
+                        lungta: "Your ingenuity is your tool for success, but mental distraction is your greatest obstacle. Success consolidates when you stop playing with knowledge and start seriously applying it to your mind-stream through Ngöndro."
+                    },
+                    "Rooster": {
+                        allies: "Ox and Snake", enemy: "Hare", yidam: "Yamantaka",
+                        lungta: "Your vitality shines in order and frankness. Success is compromised by excessive criticism and attachment to image. Your Lungta rises by practicing conscious silence and protecting the truth without using it as a weapon."
+                    },
+                    "Dog": {
+                        allies: "Tiger and Horse", enemy: "Dragon", yidam: "Amitayus",
+                        lungta: "Your success is founded on loyalty and the protection of the lineage. Pessimism and excessive worry are the thieves of your luck. By taking refuge in the Triple Gem and trusting in your basic goodness, your karmic protection will be total."
+                    },
+                    "Pig": {
+                        allies: "Hare and Sheep", enemy: "Snake", yidam: "Vajrayogini",
+                        lungta: "You enjoy a fortune of accumulated merit, but complacency and laziness can deplete it. Success remains vibrant through self-discipline and constant study of emptiness to avoid becoming trapped in the senses."
+                    }
+                },
+                titles: {
+                    essence: "I. Psychological Essence and Mind-Stream",
+                    element: "II. The Science of the Elements",
+                    allies: "III. Allies, Oppositions, and the Mirror of Relationships",
+                    lungta: "IV. Lungta: The Wind Horse and Real Success",
+                    path: "V. Practice Deity and Path of Liberation",
+                    intro: "You were born at a time when the energies of the cosmos favored the manifestation of the",
+                    intro2: "In traditional Tibetan astrology, this implies a mind-stream endowed with specific tendencies toward action and perception. Your character is an amalgam of past merits.",
+                    intro3: "However, this animal form is only a vehicle; your true nature seeks liberation through the understanding of these very tendencies.",
+                    rel1: "On the path of Dharma, relationships are our greatest training ground. You possess a natural harmonic resonance with the",
+                    rel2: "Conversely, your karmic opposite is the",
+                    rel3: "This relationship is often tense and challenging; however, from the Vajrakula perspective, the enemy is your most precious teacher, as they force you to face your deepest shadows.",
+                    path_txt: "To transcend the limitations of your birth and purify accumulated karma, you are advised to direct your devotion toward",
+                    path_txt2: "This deity is the pure manifestation of the energy that your sign tends to distort. By reciting their mantra and visualizing their form, you are calling upon your own awakened nature.",
+                    advice: "We strongly recommend consulting at Vajrakula for precise instructions on how to integrate this deity into your daily practice."
+                }
+            }
+        };
+
+        function calculateDeepAstrology() {
+            const yearStr = document.getElementById('birthYear').value;
+            const year = parseInt(yearStr);
+            if (!year || year < 1900) return;
+
+            // Get Language
+            const lang = localStorage.getItem('vajrakula_lang') || 'es';
+            const data = db[lang];
+
+            // CALCULATION LOGIC
+            // Animals: 1900 = Rat (Index 0)
+            const animalIdx = (year - 1900) % 12;
+            const animalName = data.animals[animalIdx];
+            
+            // Elements: 1900 = Iron (Index 0). Changes every 2 years.
+            // (1900-1900)/2 = 0 -> Iron
+            // (1901-1900)/2 = 0.5 -> Iron
+            // (1902-1900)/2 = 1 -> Water
+            const elementIdx = Math.floor((year - 1900) / 2) % 5;
+            const elementName = data.elements[elementIdx];
+
+            // Keys for lookup (using English keys as ID)
+            const animalKey = db.en.animals[animalIdx]; 
+            const elementKey = db.en.elements[elementIdx];
+
+            // Fetch Details
+            const elInfo = data.elementIntel[elementKey] || data.elementIntel[elementName]; 
+            const anInfo = data.animalData[animalKey] || data.animalData[animalName];
+
+            // RENDER HTML
+            const html = `
+                <div class="sign-header">
+                    <h2 class="sign-title">${animalName}</h2>
+                    <div class="element-subtitle">${elementName} / ${animalKey}</div>
+                </div>
+
+                <div class="detailed-text">
+                    <span class="section-title">${data.titles.essence}</span>
+                    <p>${data.titles.intro} <strong>${animalName}</strong>. ${data.titles.intro2} ${data.titles.intro3}</p>
+
+                    <span class="section-title">${data.titles.element}</span>
+                    <p><strong>${elementName}</strong> ${elInfo.essence}</p>
+                    <p>${elInfo.interaction}</p>
+
+                    <span class="section-title">${data.titles.allies}</span>
+                    <p>${data.titles.rel1} <strong>${anInfo.allies}</strong>. ${data.titles.rel2} <strong>${anInfo.enemy}</strong>.</p>
+                    <p>${data.titles.rel3}</p>
+
+                    <span class="section-title">${data.titles.lungta}</span>
+                    <p>${anInfo.lungta}</p>
+
+                    <span class="section-title">${data.titles.path}</span>
+                    <p>${data.titles.path_txt} <strong class="highlight">${anInfo.yidam}</strong>.</p>
+                    <p>${data.titles.path_txt2}</p>
+                    <p class="emphasis">${data.titles.advice}</p>
+                </div>
+            `;
+
+            const resultDiv = document.getElementById('result');
+            document.getElementById('content').innerHTML = html;
+            resultDiv.style.display = 'block';
+            
+            // Scroll smooth
+            window.scrollTo({ top: resultDiv.offsetTop - 50, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

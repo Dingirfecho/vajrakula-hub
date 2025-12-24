@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>108 Pujas Calendar | Vajrakula Digital</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Estilos específicos para el Calendario de Pujas */
+        .calendar-wrapper { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 20px; }
+        
+        .month-card { 
+            background: var(--card-bg); border: 1px solid var(--border-color); 
+            border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; 
+        }
+        
+        .month-header { 
+            background: #000; color: var(--gold); padding: 15px; text-align: center; 
+            border-bottom: 2px solid var(--red); font-weight: bold; font-size: 1.1rem;
+        }
+        .mewa-badge { background: #333; color: #fff; padding: 2px 6px; border-radius: 4px; font-size: 0.8rem; margin-left: 5px; }
+        
+        .puja-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        .puja-table th { background: #222; color: #888; padding: 8px; text-align: left; font-weight: normal; }
+        .puja-table td { padding: 6px 8px; border-bottom: 1px solid #333; color: #ccc; }
+        
+        /* Columnas */
+        .col-lunar { width: 40px; text-align: center; color: var(--gold); font-weight: bold; }
+        .col-date { width: 80px; color: #888; font-style: italic; }
+        .col-deity { font-weight: 500; }
+
+        /* Filas Especiales */
+        .row-guru { background: rgba(212, 175, 55, 0.15); } /* Día 10 */
+        .row-guru td { color: #fff; }
+        
+        .row-dakini { background: rgba(41, 22, 111, 0.3); } /* Día 25 */
+        .row-dakini td { color: #fff; }
+        
+        .row-protector { background: rgba(218, 28, 28, 0.15); } /* Día 29 */
+        .row-protector td { color: #fff; }
+
+        /* Leyenda */
+        .legend-bar { 
+            display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; 
+            margin-bottom: 20px; font-size: 0.8rem; color: #aaa; 
+        }
+        .dot { width: 10px; height: 10px; display: inline-block; margin-right: 5px; border-radius: 50%; }
+    </style>
+</head>
+<body>
+
+    <nav class="top-nav">
+        <a href="index.html" class="nav-back">⬅ <span data-es="Volver al Hub" data-en="Back to Hub">Volver al Hub</span></a>
+        <div class="lang-switch">
+            <button id="btn-es">ES</button>
+            <button id="btn-en">EN</button>
+        </div>
+    </nav>
+
+    <div class="container" style="max-width: 1600px;">
+        <header>
+            <h1 data-es="CALENDARIO 108 PRÁCTICAS" data-en="108 PRACTICES CALENDAR">CALENDARIO 108 PRÁCTICAS</h1>
+            <p class="subtitle" data-es="Ciclo Lunar 2026 • Año del Caballo de Fuego" data-en="Lunar Cycle 2026 • Fire Horse Year">Ciclo Lunar 2026 • Año del Caballo de Fuego</p>
+            
+            <div class="legend-bar">
+                <span><span class="dot" style="background:var(--gold)"></span> <span data-es="Día 10: Guru" data-en="Day 10: Guru">Día 10: Guru</span></span>
+                <span><span class="dot" style="background:var(--blue)"></span> <span data-es="Día 25: Dakini" data-en="Day 25: Dakini">Día 25: Dakini</span></span>
+                <span><span class="dot" style="background:var(--red)"></span> <span data-es="Día 29: Protector" data-en="Day 29: Protector">Día 29: Protector</span></span>
+            </div>
+        </header>
+
+        <div id="calendar-grid" class="calendar-wrapper">
+            </div>
+    </div>
+
+    <script src="main.js"></script>
+    <script>
+        // DATA COMPLETA EXTRAÍDA DE TU ARCHIVO
+        const calendarData = [
+            { id: 1, mewa: 2, start: "2026-02-18", practices: [
+                "Shakyamuni Lokendra (Losar)", "Arya Tara", "Nāgārjuna", "Vajrapani", "Saraha", "Khasarpani", "Aruṇa Manjushri", "Ratnasambhava", "Sitatapatra", "Padmasambhava",
+                "Aṣṭa-Mahābodhisattva", "Sarasvati", "Āryadeva", "Guhyapati", "Virūpa", "Caturbhuja", "Simhanada", "Amitabha", "Parnashavari", "Catur-grahaiśvarya",
+                "Vasudhāra", "Chandrakīrti", "Śānta-rūpa Vajrapāṇi", "Nāropa", "Prajnaparamita", "Amoghapasa", "Namasamgiti", "Amoghasiddhi", "Kalarupa Maharishi", "Grahamātṛkā"
+            ]},
+            { id: 2, mewa: 1, start: "2026-03-19", practices: [
+                "Tiṣṭhan Śākyasiṃha", "Sita Tara", "Śāntideva", "Nīlāmbara-dhara", "Śrī Parampita", "Gīteśvara", "Wakishvari", "Vairochana", "Mahāpratisarā", "Vimalamitra",
+                "Munindra Kālādhiṣṭhāna", "Māricī", "Śāntarakṣita", "Mahāsthāma-prāpta", "Machig Labdrön", "Lokanatha", "Sita Manjushri", "Akshobhya", "Mahāsāhasrapramardinī", "Ashta Bodhisattva Mandala",
+                "Haritā-Vasudhārā", "Kamalaśīla", "Kṣetrapāla Vajrapāṇi", "Kālacakrapāda", "Arya-ekaviṃśati Tārā", "Nīlakaṇṭha Avalokiteśvara", "Krodha-nṛtya Manjushri", "Ṣoḍaśa-mahāśrāvaka", "Kalarupa Maharishi", "Mahāmāyūrī"
+            ]},
+            { id: 3, mewa: 9, start: "2026-04-17", practices: [
+                "Atiśa Dīpaṃkara", "Aṣṭa-mahābhaya-trāṇa Tārā", "Asaṅga", "Acala Vajrapāṇi", "Maitrīpa", "Hala Hala", "Pratyaṅgira", "Shakyamuni Lokendra", "Mahāśītavatī", "Hūṃkāra",
+                "Aṣṭa-Mahābodhisattva", "Rakta-Nṛtyā Sarasvatī", "Vasubandhu", "Vajrapāṇi Hūṃkara", "Mitrayogin", "Shristhikantha", "Mañjuśrī Deva-megha", "Trikula Nātha Saṅgata", "Mahāmantrānusāriṇī", "Catur-grahaiśvarya",
+                "Kṛṣṇa-Vasudhāra", "Dignāga", "Trailokyavijaya Vajrapāṇi", "Ra Lotsawa", "Rakta Tārā", "Saṃsāra-vidhvamsana", "Mañjuśrī Vādirāja", "Tiṣṭhan Śākyasiṃha", "Kalarupa Maharishi", "Uṣṇīṣavijayā"
+            ]},
+            { id: 4, mewa: 8, start: "2026-05-17", practices: [
+                "Haribhadra", "Arya-ekavimshati Tara", "Dharmakirti", "Gandhapa Vajrapani", "Prahevajra", "Ratnapani", "Dharmadhatu Manjugosha", "Kaladhisthana", "Sitatapatra", "Mañjuśrīmitra",
+                "Shakyamuni Lokendra", "Pita Sarasvati", "Arya Vimuktisena", "Vajrapani", "Sri Simha", "Khasarpani", "Krishna Manjushri", "Ratnasambhava", "Parnashavari", "Asta-Mahabodhisattva",
+                "Rakta Tara", "Gunaprabha", "Guhyapati", "Jnanasutra", "Machig Labdron", "Caturbhuja", "Aruna Manjushri", "Catur-grahaishvarya", "Kalarupa Maharishi", "Rakta Parnashavari"
+            ]},
+            { id: 5, mewa: 7, start: "2026-06-15", practices: [
+                "Shakyaprabha", "Krishna Tara", "Nagarjuna", "Santa-rupa Vajrapani", "Saraha", "Amoghapasa", "Simhanada", "Amitabha", "Krodha Marici", "Nagarjuna",
+                "Tishan Sakyasimha", "Arya Tara", "Aryadeva", "Nilambara-dhara", "Virupa", "Gitesvara", "Namasamgiti", "Amoghasiddhi", "Marici", "Kaladhisthana",
+                "Vasudhara", "Buddhapalita", "Mahasthama-prapta", "Naropa", "Krishna Tara", "Lokanatha", "Wakishvari", "Shakyamuni Lokendra", "Kalarupa Maharishi", "Grahamatika"
+            ]},
+            { id: 6, mewa: 6, start: "2026-07-15", practices: [
+                "Atisha Dipamkara", "Sita Tara", "Bhavaviveka", "Ksetrapala Vajrapani", "Sri Parampita", "Nilakantha", "Sita Manjushri", "Akshobhya", "Mahapratisara", "Prabhahasti",
+                "Asta-Mahabodhisattva", "Sarasvati", "Chandrakirti", "Acala Vajrapani", "Machig Labdron", "Hala Hala", "Krodha-nrtya Manjushri", "Akshobhya", "Mahasahasrapramardini", "Ashta Bodhisattva Mandala",
+                "Harita-Vasudhara", "Shantideva", "Vajrapani Humkara", "Kalacakrapada", "Rakta-nrtya Sarasvati", "Shristhikantha", "Pratyangira", "Ashta Bodhisattva Mandala", "Kalarupa Maharishi", "Mahamayuri"
+            ]},
+            { id: 7, mewa: 5, start: "2026-08-13", practices: [
+                "Haribhadra", "Asta-mahabhaya-trana Tara", "Santarakshita", "Trailokyavijaya Vajrapani", "Maitripa", "Samsara-vidhvamsana", "Manjushri Deva-megha", "Tishan Sakyasimha", "Mahasitavati", "Dhanasamskrita",
+                "Kaladhisthana", "Rakta-nrtya Sarasvati", "Kamalasila", "Gandhapa Vajrapani", "Mitrayogin", "Ratnapani", "Manjushri Vadiraja", "Sodasa-mahasravaka", "Mahamantranusarini", "Shakyamuni Lokendra",
+                "Krishna-Vasudhara", "Asanga", "Vajrapani", "Ra Lotsawa", "Vasudhara", "Khasarpani", "Dharmadhatu Manjugosha", "Trikula Natha Sangata", "Kalarupa Maharishi", "Usnisavijaya"
+            ]},
+            { id: 8, mewa: 4, start: "2026-09-12", practices: [
+                "Gunaprabha", "Arya-ekavimshati Tara", "Vasubandhu", "Guhyapati", "Prahevajra", "Caturbhuja", "Krishna Manjushri", "Asta-Mahabodhisattva", "Sitatapatra", "Rambuguhya",
+                "Catur-grahaishvarya", "Pita Sarasvati", "Dignaga", "Santa-rupa Vajrapani", "Sri Simha", "Amoghapasa", "Aruna Manjushri", "Ratnasambhava", "Parnashavari", "Tishan Sakyasimha",
+                "Rakta Tara", "Dharmakirti", "Nilambara-dhara", "Jnanasutra", "Harita-Vasudhara", "Gitesvara", "Simhanada", "Kaladhisthana", "Kalarupa Maharishi", "Rakta Parnashavari"
+            ]},
+            { id: 9, mewa: 3, start: "2026-10-11", practices: [
+                "Shakyaprabha", "Krishna Tara", "Arya Vimuktisena", "Mahasthama-prapta", "Saraha", "Lokanatha", "Namasamgiti", "Trikula Natha Sangata", "Krodha Marici", "Santigarbha",
+                "Shakyamuni Lokendra", "Arya Tara", "Nagarjuna", "Ksetrapala Vajrapani", "Virupa", "Nilakantha", "Wakishvari", "Amitabha", "Marici", "Asta-Mahabodhisattva",
+                "Vasudhara", "Aryadeva", "Acala Vajrapani", "Naropa", "Krishna-Vasudhara", "Hala Hala", "Sita Manjushri", "Catur-grahaishvarya", "Kalarupa Maharishi", "Grahamatika"
+            ]},
+            { id: 10, mewa: 2, start: "2026-11-10", practices: [
+                "Atisha Dipamkara", "Sita Tara", "Buddhapalita", "Vajrapani Humkara", "Sri Parampita", "Shristhikantha", "Krodha-nrtya Manjushri", "Amoghasiddhi", "Mahapratisara", "Prahevajra",
+                "Tishan Sakyasimha", "Sarasvati", "Bhavaviveka", "Trailokyavijaya Vajrapani", "Machig Labdron", "Samsara-vidhvamsana", "Pratyangira", "Vairochana", "Mahasahasrapramardini", "Kaladhisthana",
+                "Harita-Vasudhara", "Chandrakirti", "Gandhapa Vajrapani", "Kalacakrapada", "Marici", "Ratnapani", "Manjushri Deva-megha", "Shakyamuni Lokendra", "Kalarupa Maharishi", "Mahamayuri"
+            ]},
+            { id: 11, mewa: 1, start: "2026-12-10", practices: [
+                "Haribhadra", "Asta-mahabhaya-trana Tara", "Shantideva", "Vajrapani", "Maitripa", "Khasarpani", "Manjushri Vadiraja", "Akshobhya", "Mahasitavati", "Sri Simha",
+                "Asta-Mahabodhisattva", "Rakta-nrtya Sarasvati", "Santarakshita", "Guhyapati", "Mitrayogin", "Caturbhuja", "Dharmadhatu Manjugosha", "Ashta Bodhisattva Mandala", "Mahamantranusarini", "Catur-grahaishvarya",
+                "Krishna-Vasudhara", "Kamalasila", "Santa-rupa Vajrapani", "Ra Lotsawa", "Krodha Marici", "Amoghapasa", "Krishna Manjushri", "Tishan Sakyasimha", "Kalarupa Maharishi", "Usnisavijaya"
+            ]},
+            { id: 12, mewa: 9, start: "2027-01-08", practices: [
+                "Gunaprabha", "Arya-ekavimshati Tara", "Asanga", "Nilambara-dhara", "Prahevajra", "Gitesvara", "Aruna Manjushri", "Sodasa-mahasravaka", "Sitatapatra", "Jnanasutra",
+                "Kaladhisthana", "Pita Sarasvati", "Vasubandhu", "Mahasthama-prapta", "Sri Simha", "Lokanatha", "Simhanada", "Trikula Natha Sangata", "Parnashavari", "Shakyamuni Lokendra",
+                "Rakta Tara", "Dignaga", "Ksetrapala Vajrapani", "Jnanasutra", "Rakta Parnashavari", "Nilakantha", "Namasamgiti", "Asta-Mahabodhisattva", "Kalarupa Maharishi", "Rakta Parnashavari"
+            ]}
+        ];
+
+        // --- RENDER LOGIC ---
+        function renderPujaCalendar() {
+            const container = document.getElementById('calendar-grid');
+            container.innerHTML = ""; // Limpiar
+            
+            const lang = localStorage.getItem('vajrakula_lang') || 'es';
+            const isEs = (lang === 'es');
+
+            // Etiquetas traducibles CORREGIDAS
+            const headers = {
+                lunar: isEs ? "Lun" : "Lunar", // Corregido: "Lunar" para inglés
+                date: isEs ? "Fecha" : "Date",
+                deity: isEs ? "Deidad / Práctica" : "Deity / Practice"
+            };
+
+            calendarData.forEach(m => {
+                // Crear Tarjeta Mes
+                const monthDiv = document.createElement('div');
+                monthDiv.className = 'month-card';
+
+                // Calcular nombre mes
+                const monthNum = m.id;
+                const monthName = isEs ? `MES ${monthNum}` : `MONTH ${monthNum}`;
+                
+                // Formato Fecha Header (Ej: Feb/Mar)
+                const startObj = new Date(m.start);
+                // Truco simple para label de mes aproximado
+                const m1 = startObj.toLocaleDateString(isEs?'es-ES':'en-US', {month:'short'});
+                // +30 dias aprox para el fin
+                const endObj = new Date(m.start); endObj.setDate(endObj.getDate()+30);
+                const m2 = endObj.toLocaleDateString(isEs?'es-ES':'en-US', {month:'short'});
+                
+                const dateLabel = `(${m1}/${m2})`;
+
+                monthDiv.innerHTML = `
+                    <div class="month-header">
+                        ${monthName} <span class="mewa-badge">Mewa ${m.mewa}</span>
+                        <div style="font-size:0.8rem; font-weight:normal; color:#aaa; margin-top:5px;">${dateLabel}</div>
+                    </div>
+                    <table class="puja-table">
+                        <thead>
+                            <tr>
+                                <th class="col-lunar">${headers.lunar}</th>
+                                <th class="col-date">${headers.date}</th>
+                                <th class="col-deity">${headers.deity}</th>
+                            </tr>
+                        </thead>
+                        <tbody id="body-${m.id}"></tbody>
+                    </table>
+                `;
+                container.appendChild(monthDiv);
+
+                // Llenar filas
+                const tbody = document.getElementById(`body-${m.id}`);
+                
+                m.practices.forEach((p, idx) => {
+                    const lunarDay = idx + 1;
+                    
+                    // Calcular Fecha Gregoriana
+                    // La fecha de inicio es el día 1 lunar. Sumamos idx (que empieza en 0).
+                    const d = new Date(m.start);
+                    d.setDate(d.getDate() + idx);
+
+                    // Importante: toLocaleDateString usa la zona local. 
+                    // Para evitar desfases por UTC, usamos UTC explícito o nos aseguramos de la zona.
+                    // Dado que es un calendario visual, usar UTC es más seguro para consistencia.
+                    const dateStr = d.toLocaleDateString(isEs?'es-ES':'en-US', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+
+                    // Clases especiales
+                    let rowClass = "";
+                    if(lunarDay === 10) rowClass = "row-guru";
+                    else if(lunarDay === 25) rowClass = "row-dakini";
+                    else if(lunarDay === 29) rowClass = "row-protector";
+
+                    const tr = document.createElement('tr');
+                    tr.className = rowClass;
+                    tr.innerHTML = `
+                        <td class="col-lunar">${lunarDay}</td>
+                        <td class="col-date">${dateStr}</td>
+                        <td class="col-deity">${p}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            });
+        }
+
+        // Init
+        document.addEventListener('DOMContentLoaded', () => {
+            // Hook into language change
+            const btnEs = document.getElementById('btn-es');
+            const btnEn = document.getElementById('btn-en');
+            if(btnEs) btnEs.addEventListener('click', () => setTimeout(renderPujaCalendar, 50));
+            if(btnEn) btnEn.addEventListener('click', () => setTimeout(renderPujaCalendar, 50));
+            
+            renderPujaCalendar();
+        });
+    </script>
+</body>
+</html>
